@@ -108,7 +108,7 @@ order by -data_partner_id,pcnt desc
 181	2*/
 
 @transform_pandas(
-    Output(rid="ri.vector.main.execute.3b8cc0a2-c068-4c1e-bb97-6ccf93390fdc"),
+    Output(rid="ri.foundry.main.dataset.6ec68a02-3efd-4920-8b84-28ecec2a9258"),
     L3C_full_Cohort_Cl1=Input(rid="ri.foundry.main.dataset.d33cec4b-0c96-4a10-892d-377734140464"),
     measurement=Input(rid="ri.foundry.main.dataset.29834e2c-f924-45e8-90af-246d29456293")
 )
@@ -181,6 +181,24 @@ SELECT person_id, nvl(year_of_birth, 1920) yob, data_partner_id, gender_concept_
 FROM person
 where person_id in (select person_id from L3C_full_Cohort_Cl1)
 group by person_id, year_of_birth , data_partner_id, gender_concept_name, race_concept_name, ethnicity_concept_name
+
+@transform_pandas(
+    Output(rid="ri.vector.main.execute.7668b08f-fb74-43c0-abbe-9befb83b37dd"),
+    L3C_full_Cohort_Cl1=Input(rid="ri.foundry.main.dataset.d33cec4b-0c96-4a10-892d-377734140464"),
+    LR_observ=Input(rid="ri.foundry.main.dataset.43283789-2886-4188-9471-acdedb031b31"),
+    visit_occurrence=Input(rid="ri.foundry.main.dataset.3f74d43a-d981-4e17-93f0-21c811c57aab")
+)
+/*SELECT *
+FROM LR_observ a
+inner join visit_occurrence b on a.person_id=b.person_id and a.visit_occurrence_id=b.visit_occurrence_id
+where observation_concept_id>0 
+*/
+SELECT a.person_id, a.observation_concept_id, nvl(a.value_as_concept_id,0) value_concept_id, nvl(a.qualifier_concept_id ,0) qualifier_concept_id,
+ nvl(min(visit_start_date), min(nvl(observation_date, date(observation_datetime))) ) event_start,  nvl(max(visit_end_date), max(nvl(observation_date, date(observation_datetime)))) event_end
+FROM  (select x.* from L3C_full_Cohort_Cl1 y inner join LR_observ x on y.person_id=x.person_id where nvl(observation_date, date(observation_datetime)) < y.first_diagnosis_date +28 and observation_concept_id>0 and visit_occurrence_id>'0' )a
+inner join visit_occurrence b
+on a.visit_occurrence_id=b.visit_occurrence_id
+group by a.person_id, a.observation_concept_id, nvl(a.value_as_concept_id,0) , nvl(a.qualifier_concept_id ,0) ,a.visit_occurrence_id
 
 @transform_pandas(
     Output(rid="ri.foundry.main.dataset.43283789-2886-4188-9471-acdedb031b31"),
