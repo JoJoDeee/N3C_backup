@@ -264,7 +264,7 @@ group by a.person_id, a.visit_occurrence_id, a.condition_concept_id, a.condition
 /* need to add to the group by the condition start date for records with null visit_occurrence*/
 
 @transform_pandas(
-    Output(rid="ri.vector.main.execute.2878cbf7-44aa-40f6-ae1c-b581ee525c74"),
+    Output(rid="ri.foundry.main.dataset.b1675c85-e8ea-44aa-ad20-4f8e020e1a87"),
     L3C_full_Cohort_Cl1=Input(rid="ri.foundry.main.dataset.d33cec4b-0c96-4a10-892d-377734140464"),
     Lr_data_visit_list=Input(rid="ri.vector.main.execute.f1b46593-8133-4be8-807f-4b204e58a242")
 )
