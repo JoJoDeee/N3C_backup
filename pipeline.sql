@@ -1,6 +1,104 @@
 
 
 @transform_pandas(
+    Output(rid="ri.vector.main.execute.d0e94f9e-2fe3-4c5e-abed-11c5d1010938"),
+    PASC_Cases=Input(rid="ri.vector.main.execute.545c9bfb-4fd3-4a6b-acfa-0c5d8441e27f"),
+    PASC_Ctrl=Input(rid="ri.vector.main.execute.45b0beae-ce13-4433-b3f9-443b04ef2e59")
+)
+select person_id ,pasc_lbl,pasc_start_date,first_diagnosis_date, datediff(pasc_start_date,first_diagnosis_date) cvd_to_pasc, data_partner_id, state, gender, race, ethnicity, age_at_covid, year_of_birth,'Dev' tset 
+from PASC_Cases
+where data_partner_id in (569,399,134,688,726,819,943,939 ,264,793,5,828,376,526,207,808,829,77,294,439, 770,213,198,406,813,507,966,901,23,157,10,908,260,336,325,353, 850,524,698,578,785,183,285,787,25,113,1003,170,243,478,200,266,135)
+union 
+select  person_id ,pasc_lbl,pasc_start_date,first_diagnosis_date, datediff(pasc_start_date,first_diagnosis_date) cvd_to_pasc, data_partner_id, state, gender, race, ethnicity, age_at_covid, year_of_birth,'ExternalVal' tset   from PASC_Cases
+where data_partner_id in (75,960,25,605,181)
+union
+select person_id ,pasc_lbl,pasc_start_date,first_diagnosis_date, datediff(nvl(pasc_start_date,max_diag_date),first_diagnosis_date) cvd_to_pasc, data_partner_id, state, gender, race, ethnicity, age_at_covid, year_of_birth,'Dev' tset 
+from PASC_Ctrl
+where data_partner_id in (569,399,134,688,726,819,943,939 ,264,793,5,828,376,526,207,808,829,77,294,439, 770,213,198,406,813,507,966,901,23,157,10,908,260,336,325,353, 850,524,698,578,785,183,285,787,25,113,1003,170,243,478,200,266,135)
+union 
+select  person_id ,pasc_lbl,pasc_start_date,first_diagnosis_date, datediff(nvl(pasc_start_date,max_diag_date),first_diagnosis_date), data_partner_id, state, gender, race, ethnicity, age_at_covid, year_of_birth,'ExternalVal' tset   from PASC_Ctrl
+where data_partner_id in (75,960,25,605,181)
+;
+
+/*
+SELECT data_partner_id, state,  count(person_id) pcnt 
+FROM PASC_Cases
+where data_partner_id in --(75,960,25,605,181) 
+(569,399,134,688,726,819,943	,939	,75,264	,793,5	,828,376	,526	,207	,808	,829	,77	,294	,439	,960, 770	,213	,198	,406	,813	,507	,966	,901	,23	,157	,10	,908 ,260	,336	,325	,353	, 850	,524	,698	,578	,785	,183	,285	,787	,25	,113	,1003,170	,243	,478	,605	,200	,266	,135,181)
+group by data_partner_id, state
+order by -data_partner_id,pcnt desc 
+
+*/
+
+---sites for external validation, 5 held out sites:
+--- a data partner can collect patient data from multiple states but the majority always lays in 1 state for example 25 MA, 
+/* 75 (1045 cases, and 37894 ctrls), ---- all null
+ 960	(500 cases, and 62091 ctrls),----- 960	MI	59088
+ 25	(107 cases, and 17,498 ctrls), ---25	MA	16,817
+ 605	(34 cases, and 25036 ctrls)  ,---605	FL	12692, 605	DE	6797, 605	PA	4368 ( may be mayo clinic ???)
+ 181	(2 cases, and 53965 ctrls)*/----181	VA	47644
+
+/* Counts per cases ---after Hao updates they are the same data sources but larger numbers
+569	2933 cases --- 193312 ctrls
+399	2804 cases --- 244271 ctrls
+134	2715
+688	1970
+726	1571
+819	1124
+943	1095
+939	1094
+75	1045
+264	888
+793	825
+5	792
+828	789
+376	775
+526	743
+207	667
+808	608
+829	590
+77	557
+294	551
+439	550
+960	500
+770	467
+213	466
+198	421
+406	413
+813	393
+507	376
+966	342
+----------null	331
+901	313
+23	307
+157	274
+10	274
+908	266
+260	262
+336	252
+325	202
+353	200
+850	195
+524	191
+698	159
+578	156
+785	148
+183	144
+285	144
+787	135
+25	107
+113	87
+1003	66
+170	58
+243	57
+478	44
+605	34
+200	33
+266	29
+135	13
+181	2*/
+
+@transform_pandas(
     Output(rid="ri.vector.main.execute.545c9bfb-4fd3-4a6b-acfa-0c5d8441e27f"),
     Pts1_cl_summary_hy=Input(rid="ri.foundry.main.dataset.97164f68-a9ef-42f9-ac75-f62d06ce6374")
 )
@@ -43,6 +141,17 @@ and (a.OTHERIMMUNOCOMPROMISED_post_covid_indicator=0 or (a.OTHERIMMUNOCOMPROMISE
 and (a.PULMONARYEMBOLISM_post_covid_indicator=0 or (a.PULMONARYEMBOLISM_post_covid_indicator=1 and a.PULMONARYEMBOLISM_before_covid_indicator=1)) 
 
 -------------------5,491,245 ctrls
+
+@transform_pandas(
+    Output(rid="ri.vector.main.execute.4ff42040-a0f4-4094-ac6f-e470a4e0d88e"),
+    L3C_full_cohort=Input(rid="ri.vector.main.execute.d0e94f9e-2fe3-4c5e-abed-11c5d1010938")
+)
+SELECT count(*)
+FROM L3C_full_cohort
+where --pasc_lbl=1 and 
+cvd_to_pasc > 28 ---<28 is 10096, so cases 26508
+---and pasc_start_date >'2020-01-01' ---26508
+and first_diagnosis_date > '2019-07-01' --- 1,794,726 patients including 26,501 cases
 
 @transform_pandas(
     Output(rid="ri.vector.main.execute.3cd98714-ee67-4688-a055-eff9b00380ee"),
