@@ -108,6 +108,21 @@ order by -data_partner_id,pcnt desc
 181	2*/
 
 @transform_pandas(
+    Output(rid="ri.vector.main.execute.1b89e5f9-a5cb-470d-a839-2c98822e1343"),
+    LR_Data_p1=Input(rid="ri.foundry.main.dataset.a8b43610-4e0c-44fc-9bec-02c189b050aa"),
+    LR_Data_p2=Input(rid="ri.foundry.main.dataset.dca2ca52-0cab-46c8-8247-81aafea460f6"),
+    LR_demo_pervisit=Input(rid="ri.foundry.main.dataset.b30369e2-4fa9-45fa-b91c-b8640a4b64bf")
+)
+SELECT *
+FROM LR_Data_p1
+union 
+SELECT *
+FROM LR_demo_pervisit
+union
+SELECT *
+FROM LR_Data_p2
+
+@transform_pandas(
     Output(rid="ri.foundry.main.dataset.a8b43610-4e0c-44fc-9bec-02c189b050aa"),
     LR_Med=Input(rid="ri.foundry.main.dataset.666d15ca-cbfc-4168-a5c0-99820f854a0b"),
     LR_NLP=Input(rid="ri.foundry.main.dataset.a9dcd144-e75a-4096-960f-5e0dfea529d0"),
@@ -410,7 +425,7 @@ group by value_concept_name
 order by cid desc, ptotal desc,value_concept_name
 
 @transform_pandas(
-    Output(rid="ri.vector.main.execute.bb2bb4e4-44a5-40e8-934c-d29065a65a74"),
+    Output(rid="ri.foundry.main.dataset.67819035-45f5-4be0-b10f-64404d88e22d"),
     LR_Data_p1=Input(rid="ri.foundry.main.dataset.a8b43610-4e0c-44fc-9bec-02c189b050aa"),
     LR_Data_p2=Input(rid="ri.foundry.main.dataset.dca2ca52-0cab-46c8-8247-81aafea460f6"),
     LR_demo_pervisit=Input(rid="ri.foundry.main.dataset.b30369e2-4fa9-45fa-b91c-b8640a4b64bf"),
