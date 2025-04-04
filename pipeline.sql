@@ -165,6 +165,25 @@ where person_id in (select person_id from L3C_full_Cohort_Cl1)
 and measurement_concept_id>0
 
 @transform_pandas(
+    Output(rid="ri.vector.main.execute.ec94c07a-cab3-45fc-a6b2-c05252e5b8de"),
+    LR_Meas=Input(rid="ri.foundry.main.dataset.659b8f38-8d2d-49aa-a9eb-f8876da90fc0")
+)
+SELECT measurement_concept_id, measurement_concept_name,
+nvl(value_as_concept_id,0) nvalue_as_concept_id, max(value_as_concept_name) value_concept_name , count(distinct person_id) pcnt, count(distinct visit_occurrence_id) vcnt, count (*)cins
+FROM LR_Meas
+where measurement_concept_name is not null
+group by measurement_concept_id, measurement_concept_name, nvl(value_as_concept_id,0) 
+order by pcnt desc,measurement_concept_id desc
+---97,665 rows with or without name
+/*SELECT measurement_concept_id, measurement_concept_name,
+value_as_concept_id, value_as_concept_name, count(distinct person_id) pcnt, count(distinct visit_occurrence_id) vcnt, count (*)cins
+FROM LR_Meas
+where measurement_concept_name is not null
+group by measurement_concept_id, measurement_concept_name,
+value_as_concept_id, value_as_concept_name
+order by pcnt desc,measurement_concept_id desc*/
+
+@transform_pandas(
     Output(rid="ri.foundry.main.dataset.666d15ca-cbfc-4168-a5c0-99820f854a0b"),
     L3C_full_Cohort_Cl1=Input(rid="ri.foundry.main.dataset.d33cec4b-0c96-4a10-892d-377734140464"),
     drug_exposure=Input(rid="ri.foundry.main.dataset.fd499c1d-4b37-4cda-b94f-b7bf70a014da"),
