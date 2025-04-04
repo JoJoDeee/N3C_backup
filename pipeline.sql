@@ -1,6 +1,15 @@
 
 
 @transform_pandas(
+    Output(rid="ri.vector.main.execute.4047f814-2d0b-4531-bfb7-84a5a35cbff8"),
+    L3C_full_cohort=Input(rid="ri.vector.main.execute.d0e94f9e-2fe3-4c5e-abed-11c5d1010938")
+)
+SELECT *
+FROM L3C_full_cohort
+where cvd_to_pasc > 28
+and first_diagnosis_date > '2019-09-01' 
+
+@transform_pandas(
     Output(rid="ri.vector.main.execute.d0e94f9e-2fe3-4c5e-abed-11c5d1010938"),
     PASC_Cases=Input(rid="ri.vector.main.execute.545c9bfb-4fd3-4a6b-acfa-0c5d8441e27f"),
     PASC_Ctrl=Input(rid="ri.vector.main.execute.45b0beae-ce13-4433-b3f9-443b04ef2e59")
