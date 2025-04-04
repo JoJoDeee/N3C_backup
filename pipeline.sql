@@ -264,6 +264,17 @@ group by a.person_id, a.visit_occurrence_id, a.condition_concept_id, a.condition
 /* need to add to the group by the condition start date for records with null visit_occurrence*/
 
 @transform_pandas(
+    Output(rid="ri.vector.main.execute.403ecec0-9cdc-4b9e-9c29-dd70a406cfeb"),
+    LR_Data=Input(rid="ri.foundry.main.dataset.36a1e7d3-a156-4b95-8890-fc9259031682"),
+    Token_dict_boQC=Input(rid="ri.foundry.main.dataset.0ac32c1c-c3eb-4ea5-b8b0-46fddb6f4711")
+)
+select distinct x.*, nvl(datediff(lead ( event_date) over( partition by person_id order by event_date ),event_date),0) daystonext
+from
+(SELECT distinct a.person_id, collect_list(b.token_id) over (partition by person_id,event_date order by event_date) token_list, a.event_date 
+FROM LR_Data a inner join Token_dict_boQC b
+on a.event_cid=b.event_cid) x 
+
+@transform_pandas(
     Output(rid="ri.foundry.main.dataset.68e4b901-9c3c-4950-b785-531a42288f56"),
     L3C_full_Cohort_Cl1=Input(rid="ri.foundry.main.dataset.d33cec4b-0c96-4a10-892d-377734140464"),
     person=Input(rid="ri.foundry.main.dataset.af5e5e91-6eeb-4b14-86df-18d84a5aa010")
