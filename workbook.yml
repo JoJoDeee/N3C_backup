@@ -1,0 +1,13 @@
+---
+rid: "ri.vector.main.workbook.d45306da-ea29-4f40-a734-c89df296cf21"
+repositoryRid: "ri.stemma.main.repository.bdf6b01a-e885-4c3f-ba80-4ec872acd2b2"
+environmentRepositoryRid: null
+backingRepositoryRids: []
+outputFolderRid: "ri.compass.main.folder.88e0a638-e6bc-4ef1-9b09-c48c52e132d3"
+comparisonParentFolderRid: "ri.compass.main.folder.bdc6b030-e98a-45f4-b3ca-04198c897ab8"
+legacyVectorLanguage: null
+autoLayoutPaths: false
+useProjectScope: true
+tokenMode: "SCOPED_TOKEN"
+duplicatedFromWorkbook: null
+workbookType: "DEFAULT"
