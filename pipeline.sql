@@ -108,7 +108,21 @@ order by -data_partner_id,pcnt desc
 181	2*/
 
 @transform_pandas(
-    Output(rid="ri.vector.main.execute.b6e67e0a-e36b-4086-b232-ca68a880764f"),
+    Output(rid="ri.vector.main.execute.b25d5d18-7ea7-4b6d-8dce-371033e4034b"),
+    L3C_full_Cohort_Cl1=Input(rid="ri.foundry.main.dataset.d33cec4b-0c96-4a10-892d-377734140464"),
+    drug_exposure=Input(rid="ri.foundry.main.dataset.fd499c1d-4b37-4cda-b94f-b7bf70a014da"),
+    visit_occurrence=Input(rid="ri.foundry.main.dataset.3f74d43a-d981-4e17-93f0-21c811c57aab")
+)
+SELECT a.person_id, drug_concept_id, drug_source_concept_id, drug_type_concept_name, nvl(min(visit_start_date), min(drug_exposure_start_date)) event_start,  nvl(max(visit_end_date), max(drug_exposure_end_date)) event_end
+FROM (select x.* from L3C_full_Cohort_Cl1 y inner join drug_exposure x on y.person_id=x.person_id where nvl(x.drug_exposure_start_date,drug_exposure_end_date)< y.first_diagnosis_date+28) a
+left join visit_occurrence b
+on a.visit_occurrence_id=b.visit_occurrence_id
+where drug_concept_id>0
+group by a.person_id, a.visit_occurrence_id, drug_concept_id, drug_source_concept_id, drug_type_concept_name
+/* need to add to the group by the drug exposure start date for records with null visit_occurrence*/
+
+@transform_pandas(
+    Output(rid="ri.foundry.main.dataset.93073889-1614-4ff4-8685-a9e7acf72b4a"),
     L3C_full_Cohort_Cl1=Input(rid="ri.foundry.main.dataset.d33cec4b-0c96-4a10-892d-377734140464"),
     procedure_occurrence=Input(rid="ri.foundry.main.dataset.f8826e21-741d-49bb-a7eb-47ea98bb2b5f"),
     visit_occurrence=Input(rid="ri.foundry.main.dataset.3f74d43a-d981-4e17-93f0-21c811c57aab")
