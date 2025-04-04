@@ -240,6 +240,16 @@ group by a.person_id, a.visit_occurrence_id, a.procedure_concept_id, a.procedure
 /* need to add to the group by the condition start date for records with null visit_occurrence*/
 
 @transform_pandas(
+    Output(rid="ri.vector.main.execute.5355e3fb-22ec-4c9c-915c-d16051950c18"),
+    LR_Data=Input(rid="ri.foundry.main.dataset.36a1e7d3-a156-4b95-8890-fc9259031682")
+)
+SELECT event_cid, row_number() over(order by (event_cid) ) token_id ---later will create using Row_number() over(order by random()) and fix it ;)
+FROM LR_Data
+group by event_cid
+
+----should clean using QC_token, but will do later and compare results, also need to clean the NLP table --- but now testing
+
+@transform_pandas(
     Output(rid="ri.foundry.main.dataset.20db8a95-45d4-4cc9-8c6d-b5ec254e03e6"),
     L3C_full_Cohort_Cl1=Input(rid="ri.foundry.main.dataset.d33cec4b-0c96-4a10-892d-377734140464"),
     condition_occurrence=Input(rid="ri.foundry.main.dataset.526c0452-7c18-46b6-8a5d-59be0b79a10b"),
@@ -461,7 +471,7 @@ cvd_to_pasc > 28 ---<28 is 10096, so cases 26508
 and first_diagnosis_date > '2019-07-01' --- 1,794,726 patients including 26,501 cases
 
 @transform_pandas(
-    Output(rid="ri.vector.main.execute.8154e088-34b9-4d3d-9dce-240862e335a7"),
+    Output(rid="ri.foundry.main.dataset.0ac32c1c-c3eb-4ea5-b8b0-46fddb6f4711"),
     QC_tokens=Input(rid="ri.foundry.main.dataset.67819035-45f5-4be0-b10f-64404d88e22d")
 )
 SELECT event_cid,pcnt,cins, row_number() over(order by (pcnt,cins,event_cid) desc) token_id --- this version token_id reflect the token freq
