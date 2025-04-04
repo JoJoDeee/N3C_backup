@@ -249,6 +249,23 @@ where person_id in (select person_id from L3C_full_Cohort_Cl1)
 group by person_id, year_of_birth , data_partner_id, gender_concept_name, race_concept_name, ethnicity_concept_name
 
 @transform_pandas(
+    Output(rid="ri.vector.main.execute.8be67a20-ca6a-40a8-8977-18a61a205d45"),
+    Lr_demo_cleaned=Input(rid="ri.foundry.main.dataset.b2be9303-e59f-43c7-8143-7c8ffc496563"),
+    person_events=Input(rid="ri.vector.main.execute.cbee316e-dbee-48cf-a99e-51f0ca3b99f7")
+)
+SELECT a.person_id, concat('g_',b.gender_concept_name) event_cid, a.event_date
+FROM person_events a inner join Lr_demo_cleaned b on a.person_id=b.person_id
+union 
+SELECT a.person_id, concat('r_',b.race_concept_name) event_cid, a.event_date
+FROM person_events a inner join Lr_demo_cleaned b on a.person_id=b.person_id
+union 
+SELECT a.person_id, concat('e_',b.ethnicity_concept_name) event_cid, a.event_date
+FROM person_events a inner join Lr_demo_cleaned b on a.person_id=b.person_id
+union
+SELECT a.person_id, concat('a_',cast(( year(event_date)-yob  ) as string) )event_cid, a.event_date
+FROM person_events a inner join Lr_demo_cleaned b on a.person_id=b.person_id
+
+@transform_pandas(
     Output(rid="ri.foundry.main.dataset.59884e01-0c97-41a1-b80b-61a2f385874a"),
     L3C_full_Cohort_Cl1=Input(rid="ri.foundry.main.dataset.d33cec4b-0c96-4a10-892d-377734140464"),
     LR_observ=Input(rid="ri.foundry.main.dataset.43283789-2886-4188-9471-acdedb031b31"),
@@ -299,7 +316,7 @@ on x.observation_concept_id=b.concept_id
 */
 
 @transform_pandas(
-    Output(rid="ri.vector.main.execute.18b8889b-ca0d-450a-975a-b7d8f9582d73"),
+    Output(rid="ri.foundry.main.dataset.bb3c3d46-251f-4fde-b138-76bf9b8300e5"),
     LR_Meas=Input(rid="ri.foundry.main.dataset.659b8f38-8d2d-49aa-a9eb-f8876da90fc0"),
     visit_occurrence=Input(rid="ri.foundry.main.dataset.3f74d43a-d981-4e17-93f0-21c811c57aab")
 )
