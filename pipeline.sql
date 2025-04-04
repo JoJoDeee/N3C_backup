@@ -339,6 +339,22 @@ and range_high is not null
 and range_low is not null
 
 @transform_pandas(
+    Output(rid="ri.vector.main.execute.9681e2b8-7359-4688-ac99-916c57d35774"),
+    Lr_labs_numeric=Input(rid="ri.foundry.main.dataset.7ffac49e-e221-4a1a-a06e-4523c578befb"),
+    visit_occurrence=Input(rid="ri.foundry.main.dataset.3f74d43a-d981-4e17-93f0-21c811c57aab")
+)
+/*SELECT person_id, measurement_concept_id, measurement_concept_name, visit_occurrence_id, value_as_number, range_low, range_high,
+(case when (value_as_number>= range_low and  value_as_number<= range_high) then 'Normal' when value_as_number > range_high then 'High'  when value_as_number < range_low then 'low' else 'Check' end) cat_result, concat('L_',cast(measurement_concept_id as string),'_', (case when (value_as_number>= range_low and  value_as_number<= range_high) then 'Normal' when value_as_number > range_high then 'High'  when value_as_number < range_low then 'low' else 'Check' end)) event
+*/
+SELECT a.person_id, concat('L_',cast(measurement_concept_id as string),'_', (case when (max(value_as_number)>= max(range_low) and  max(value_as_number)<= max(range_high)) then 'Normal' when max(value_as_number) > max(range_high) then 'High'  when max(value_as_number) < max(range_low) then 'low' else 'Check' end)) event, 
+ nvl(min(visit_start_date), min(nvl(measurement_date, date(measurement_datetime))) ) event_start,  nvl(max(visit_end_date), max(nvl(measurement_date, date(measurement_datetime)))) event_end
+FROM  Lr_labs_numeric a
+inner join visit_occurrence b
+on a.visit_occurrence_id=b.visit_occurrence_id
+where measurement_concept_name is not null
+group by a.person_id, a.measurement_concept_id,a.visit_occurrence_id
+
+@transform_pandas(
     Output(rid="ri.vector.main.execute.545c9bfb-4fd3-4a6b-acfa-0c5d8441e27f"),
     Pts1_cl_summary_hy=Input(rid="ri.foundry.main.dataset.97164f68-a9ef-42f9-ac75-f62d06ce6374")
 )
@@ -383,7 +399,7 @@ and (a.PULMONARYEMBOLISM_post_covid_indicator=0 or (a.PULMONARYEMBOLISM_post_cov
 -------------------5,491,245 ctrls
 
 @transform_pandas(
-    Output(rid="ri.vector.main.execute.668d4b41-f7e6-44dd-a1c0-35a061d9baf6"),
+    Output(rid="ri.foundry.main.dataset.85c494da-15fd-4e67-b63c-439dc684d65b"),
     LR_Measure_QC=Input(rid="ri.foundry.main.dataset.45e34b10-25ca-4f8b-978e-fcc64619deca")
 )
 SELECT value_concept_name, count(distinct nvalue_as_concept_id) idcnt, count(distinct measurement_concept_id) cid, sum(pcnt) ptotal
