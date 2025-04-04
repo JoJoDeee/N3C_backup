@@ -108,7 +108,7 @@ order by -data_partner_id,pcnt desc
 181	2*/
 
 @transform_pandas(
-    Output(rid="ri.vector.main.execute.1b89e5f9-a5cb-470d-a839-2c98822e1343"),
+    Output(rid="ri.foundry.main.dataset.36a1e7d3-a156-4b95-8890-fc9259031682"),
     LR_Data_p1=Input(rid="ri.foundry.main.dataset.a8b43610-4e0c-44fc-9bec-02c189b050aa"),
     LR_Data_p2=Input(rid="ri.foundry.main.dataset.dca2ca52-0cab-46c8-8247-81aafea460f6"),
     LR_demo_pervisit=Input(rid="ri.foundry.main.dataset.b30369e2-4fa9-45fa-b91c-b8640a4b64bf")
@@ -459,6 +459,14 @@ where --pasc_lbl=1 and
 cvd_to_pasc > 28 ---<28 is 10096, so cases 26508
 ---and pasc_start_date >'2020-01-01' ---26508
 and first_diagnosis_date > '2019-07-01' --- 1,794,726 patients including 26,501 cases
+
+@transform_pandas(
+    Output(rid="ri.vector.main.execute.8154e088-34b9-4d3d-9dce-240862e335a7"),
+    QC_tokens=Input(rid="ri.foundry.main.dataset.67819035-45f5-4be0-b10f-64404d88e22d")
+)
+SELECT event_cid,pcnt,cins, row_number() over(order by (pcnt,cins,event_cid) desc) token_id --- this version token_id reflect the token freq
+FROM QC_tokens
+group by event_cid,pcnt,cins
 
 @transform_pandas(
     Output(rid="ri.vector.main.execute.cbee316e-dbee-48cf-a99e-51f0ca3b99f7"),
