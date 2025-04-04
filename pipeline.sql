@@ -136,7 +136,7 @@ where note_nlp_concept_id>0
 group by person_id, note_nlp_concept_id
 
 @transform_pandas(
-    Output(rid="ri.vector.main.execute.1bd2757d-9d38-42f9-b282-e1eda48af329"),
+    Output(rid="ri.foundry.main.dataset.dca2ca52-0cab-46c8-8247-81aafea460f6"),
     LR_obs=Input(rid="ri.foundry.main.dataset.59884e01-0c97-41a1-b80b-61a2f385874a")
 )
 SELECT person_id, concat('O_',cast(observation_concept_id as string),'_',cast(qualifier_concept_id as string),'_',cast(value_concept_id as string)) event_cid, nvl(event_start, event_end) event_date
@@ -333,6 +333,14 @@ where --pasc_lbl=1 and
 cvd_to_pasc > 28 ---<28 is 10096, so cases 26508
 ---and pasc_start_date >'2020-01-01' ---26508
 and first_diagnosis_date > '2019-07-01' --- 1,794,726 patients including 26,501 cases
+
+@transform_pandas(
+    Output(rid="ri.vector.main.execute.cbee316e-dbee-48cf-a99e-51f0ca3b99f7"),
+    LR_Data_p1=Input(rid="ri.foundry.main.dataset.a8b43610-4e0c-44fc-9bec-02c189b050aa")
+)
+SELECT person_id, event_date
+FROM LR_Data_p1
+group by person_id, event_date
 
 @transform_pandas(
     Output(rid="ri.vector.main.execute.3cd98714-ee67-4688-a055-eff9b00380ee"),
