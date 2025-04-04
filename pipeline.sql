@@ -122,7 +122,7 @@ group by a.person_id, a.visit_occurrence_id, drug_concept_id, drug_source_concep
 /* need to add to the group by the drug exposure start date for records with null visit_occurrence*/
 
 @transform_pandas(
-    Output(rid="ri.vector.main.execute.b8454d12-3b71-4dd4-a77e-945570e2de7d"),
+    Output(rid="ri.foundry.main.dataset.a9dcd144-e75a-4096-960f-5e0dfea529d0"),
     L3C_full_Cohort_Cl1=Input(rid="ri.foundry.main.dataset.d33cec4b-0c96-4a10-892d-377734140464"),
     note=Input(rid="ri.foundry.main.dataset.486a4645-fb30-4ffb-b1a9-8218e9309532"),
     note_nlp=Input(rid="ri.foundry.main.dataset.a8825cdf-4429-4bf7-91fd-013994737c20"),
@@ -157,6 +157,38 @@ SELECT person_id, nvl(year_of_birth, 1920) yob, data_partner_id, gender_concept_
 FROM person
 where person_id in (select person_id from L3C_full_Cohort_Cl1)
 group by person_id, year_of_birth , data_partner_id, gender_concept_name, race_concept_name, ethnicity_concept_name
+
+@transform_pandas(
+    Output(rid="ri.vector.main.execute.9fdb90b2-1555-4653-b463-312eb9fc17c1"),
+    L3C_full_Cohort_Cl1=Input(rid="ri.foundry.main.dataset.d33cec4b-0c96-4a10-892d-377734140464"),
+    observation=Input(rid="ri.foundry.main.dataset.6ed38f3b-3fc9-4131-89d9-e443bb8c54fc"),
+    visit_occurrence=Input(rid="ri.foundry.main.dataset.3f74d43a-d981-4e17-93f0-21c811c57aab")
+)
+select * from  observation 
+where person_id in (select person_id from L3C_full_Cohort_Cl1)
+--and observation_concept_id>0 
+--and visit_occurrence_id>0 
+
+/*SELECT a.person_id, a.observation_concept_id, nvl(a.value_as_concept_id,0) value_concept_id, nvl(a.qualifier_concept_id ,0) qualifier_concept_id,
+ nvl(min(visit_start_date), min(nvl(observation_date, date(observation_datetime))) ) event_start,  nvl(max(visit_end_date), max(nvl(observation_date, date(observation_datetime)))) event_end
+FROM  (select x.* from L3C_full_Cohort_Cl1 y inner join observation x on y.person_id=x.person_id where nvl(observation_date, date(observation_datetime)) < y.first_diagnosis_date +28 and observation_concept_id>0 and visit_occurrence_id>0 )a
+left join visit_occurrence b
+on a.visit_occurrence_id=b.visit_occurrence_id
+group by a.person_id, a.observation_concept_id, nvl(a.value_as_concept_id,0) , nvl(a.qualifier_concept_id ,0) ,a.visit_occurrence_id
+*/
+
+/*
+
+select * from
+(SELECT a.observation_concept_id, a.value_as_concept_id, a.qualifier_concept_id, a.observation_concept_name, a.value_as_concept_name, a.qualifier_concept_name
+FROM observation a group by a.observation_concept_id, a.value_as_concept_id, a.qualifier_concept_id, a.observation_concept_name, a.value_as_concept_name, a.qualifier_concept_name)x
+inner join concept b
+on x.observation_concept_id=b.concept_id
+--inner join concept c
+--on a.observation_source_concept_id=c.concept_id
+--inner join concept d
+--on a.value_as_concept_id=c.concept_class_id
+*/
 
 @transform_pandas(
     Output(rid="ri.vector.main.execute.545c9bfb-4fd3-4a6b-acfa-0c5d8441e27f"),
