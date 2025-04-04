@@ -240,7 +240,7 @@ group by a.person_id, a.visit_occurrence_id, a.procedure_concept_id, a.procedure
 /* need to add to the group by the condition start date for records with null visit_occurrence*/
 
 @transform_pandas(
-    Output(rid="ri.vector.main.execute.5355e3fb-22ec-4c9c-915c-d16051950c18"),
+    Output(rid="ri.foundry.main.dataset.3d445cd3-5fb9-4e3b-9130-59f9ae165d8a"),
     LR_Data=Input(rid="ri.foundry.main.dataset.36a1e7d3-a156-4b95-8890-fc9259031682")
 )
 SELECT event_cid, row_number() over(order by (event_cid) ) token_id ---later will create using Row_number() over(order by random()) and fix it ;)
@@ -485,6 +485,14 @@ group by event_cid,pcnt,cins
 SELECT person_id, event_date
 FROM LR_Data_p1
 group by person_id, event_date
+
+@transform_pandas(
+    Output(rid="ri.vector.main.execute.d899778f-527c-45ef-a8fc-64bc2bfd758b"),
+    Token_dict_boQC=Input(rid="ri.foundry.main.dataset.0ac32c1c-c3eb-4ea5-b8b0-46fddb6f4711")
+)
+SELECT min(token_id)
+FROM Token_dict_boQC
+where pcnt<500 ---- 20 77k,100 46k, 500 24k, 1000 17K
 
 @transform_pandas(
     Output(rid="ri.vector.main.execute.3cd98714-ee67-4688-a055-eff9b00380ee"),
