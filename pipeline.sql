@@ -108,6 +108,16 @@ order by -data_partner_id,pcnt desc
 181	2*/
 
 @transform_pandas(
+    Output(rid="ri.vector.main.execute.3b8cc0a2-c068-4c1e-bb97-6ccf93390fdc"),
+    L3C_full_Cohort_Cl1=Input(rid="ri.foundry.main.dataset.d33cec4b-0c96-4a10-892d-377734140464"),
+    measurement=Input(rid="ri.foundry.main.dataset.29834e2c-f924-45e8-90af-246d29456293")
+)
+SELECT *
+FROM measurement
+where person_id in (select person_id from L3C_full_Cohort_Cl1)
+and measurement_concept_id>0
+
+@transform_pandas(
     Output(rid="ri.foundry.main.dataset.666d15ca-cbfc-4168-a5c0-99820f854a0b"),
     L3C_full_Cohort_Cl1=Input(rid="ri.foundry.main.dataset.d33cec4b-0c96-4a10-892d-377734140464"),
     drug_exposure=Input(rid="ri.foundry.main.dataset.fd499c1d-4b37-4cda-b94f-b7bf70a014da"),
@@ -149,7 +159,7 @@ group by a.person_id, a.visit_occurrence_id, a.procedure_concept_id, a.procedure
 /* need to add to the group by the condition start date for records with null visit_occurrence*/
 
 @transform_pandas(
-    Output(rid="ri.vector.main.execute.aba191bc-6ca8-4cc8-9639-47ea93fca436"),
+    Output(rid="ri.foundry.main.dataset.20db8a95-45d4-4cc9-8c6d-b5ec254e03e6"),
     L3C_full_Cohort_Cl1=Input(rid="ri.foundry.main.dataset.d33cec4b-0c96-4a10-892d-377734140464"),
     condition_occurrence=Input(rid="ri.foundry.main.dataset.526c0452-7c18-46b6-8a5d-59be0b79a10b"),
     visit_occurrence=Input(rid="ri.foundry.main.dataset.3f74d43a-d981-4e17-93f0-21c811c57aab")
