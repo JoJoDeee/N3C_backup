@@ -108,7 +108,7 @@ order by -data_partner_id,pcnt desc
 181	2*/
 
 @transform_pandas(
-    Output(rid="ri.vector.main.execute.b25d5d18-7ea7-4b6d-8dce-371033e4034b"),
+    Output(rid="ri.foundry.main.dataset.666d15ca-cbfc-4168-a5c0-99820f854a0b"),
     L3C_full_Cohort_Cl1=Input(rid="ri.foundry.main.dataset.d33cec4b-0c96-4a10-892d-377734140464"),
     drug_exposure=Input(rid="ri.foundry.main.dataset.fd499c1d-4b37-4cda-b94f-b7bf70a014da"),
     visit_occurrence=Input(rid="ri.foundry.main.dataset.3f74d43a-d981-4e17-93f0-21c811c57aab")
@@ -120,6 +120,19 @@ on a.visit_occurrence_id=b.visit_occurrence_id
 where drug_concept_id>0
 group by a.person_id, a.visit_occurrence_id, drug_concept_id, drug_source_concept_id, drug_type_concept_name
 /* need to add to the group by the drug exposure start date for records with null visit_occurrence*/
+
+@transform_pandas(
+    Output(rid="ri.vector.main.execute.b8454d12-3b71-4dd4-a77e-945570e2de7d"),
+    L3C_full_Cohort_Cl1=Input(rid="ri.foundry.main.dataset.d33cec4b-0c96-4a10-892d-377734140464"),
+    note=Input(rid="ri.foundry.main.dataset.486a4645-fb30-4ffb-b1a9-8218e9309532"),
+    note_nlp=Input(rid="ri.foundry.main.dataset.a8825cdf-4429-4bf7-91fd-013994737c20"),
+    visit_occurrence=Input(rid="ri.foundry.main.dataset.3f74d43a-d981-4e17-93f0-21c811c57aab")
+)
+SELECT a.new_person_id person_id, a.note_nlp_concept_id, nvl(min(visit_start_date), min(new_note_date)) event_start,  nvl(max(visit_end_date), max(new_note_date)) event_end
+FROM (select y.person_id new_person_id,z.visit_occurrence_id new_visit_occurrence_id, x.note_nlp_concept_id, nvl(z.note_date, date(z.note_datetime)) new_note_date from L3C_full_Cohort_Cl1 y inner join note z on y.person_id=z.person_id inner join note_nlp x on z.note_id=x.note_id where nvl(z.note_date, date(z.note_datetime))< y.first_diagnosis_date+28) a
+left join visit_occurrence b
+on a.new_visit_occurrence_id=b.visit_occurrence_id
+group by a.new_person_id, a.new_visit_occurrence_id, a.note_nlp_concept_id
 
 @transform_pandas(
     Output(rid="ri.foundry.main.dataset.93073889-1614-4ff4-8685-a9e7acf72b4a"),
