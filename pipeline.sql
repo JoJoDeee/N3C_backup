@@ -264,6 +264,21 @@ group by a.person_id, a.visit_occurrence_id, a.condition_concept_id, a.condition
 /* need to add to the group by the condition start date for records with null visit_occurrence*/
 
 @transform_pandas(
+    Output(rid="ri.vector.main.execute.2d813545-fb14-4a62-902c-490db1b508ac"),
+    L3C_full_Cohort_Cl1=Input(rid="ri.foundry.main.dataset.d33cec4b-0c96-4a10-892d-377734140464"),
+    LR_Data=Input(rid="ri.foundry.main.dataset.36a1e7d3-a156-4b95-8890-fc9259031682"),
+    LR_Token_Dict=Input(rid="ri.foundry.main.dataset.3d445cd3-5fb9-4e3b-9130-59f9ae165d8a")
+)
+select distinct x.person_id, z.pasc_lbl, nvl(z.cvd_to_pasc,1000) tte, collect_list(token_id) over w tok_list
+from
+(SELECT a.person_id, b.token_id, min(a.event_date) min_ev_dt
+FROM LR_Data a inner join LR_Token_Dict b
+on a.event_cid=b.event_cid
+group by a.person_id, b.token_id) x 
+inner join (select person_id, pasc_lbl , cvd_to_pasc from L3C_full_Cohort_Cl1 where cvd_to_pasc>28 and tset='Dev') z on x.person_id=z.person_id
+Window w as (partition by x.person_id order by  min_ev_dt rows between unbounded preceding and unbounded following)
+
+@transform_pandas(
     Output(rid="ri.foundry.main.dataset.2833c21b-3312-4a6a-933e-220ac6990dba"),
     LR_Data=Input(rid="ri.foundry.main.dataset.36a1e7d3-a156-4b95-8890-fc9259031682"),
     Token_dict_boQC=Input(rid="ri.foundry.main.dataset.0ac32c1c-c3eb-4ea5-b8b0-46fddb6f4711")
@@ -352,7 +367,7 @@ on x.observation_concept_id=b.concept_id
 */
 
 @transform_pandas(
-    Output(rid="ri.vector.main.execute.902b4050-dbdd-4bd2-8f3f-ed698fb0bd34"),
+    Output(rid="ri.foundry.main.dataset.dcadc015-05ed-41fe-a0c9-e22218e4be1f"),
     L3C_full_Cohort_Cl1=Input(rid="ri.foundry.main.dataset.d33cec4b-0c96-4a10-892d-377734140464"),
     LR_Data=Input(rid="ri.foundry.main.dataset.36a1e7d3-a156-4b95-8890-fc9259031682"),
     Token_dict_boQC=Input(rid="ri.foundry.main.dataset.0ac32c1c-c3eb-4ea5-b8b0-46fddb6f4711")
@@ -503,6 +518,13 @@ and first_diagnosis_date > '2019-07-01' --- 1,794,726 patients including 26,501 
 SELECT event_cid,pcnt,cins, row_number() over(order by (pcnt,cins,event_cid) desc) token_id --- this version token_id reflect the token freq
 FROM QC_tokens
 group by event_cid,pcnt,cins
+
+@transform_pandas(
+    Output(rid="ri.vector.main.execute.5649f30e-a63d-439b-80d0-3727846059ed"),
+    LR_Token_Dict=Input(rid="ri.foundry.main.dataset.3d445cd3-5fb9-4e3b-9130-59f9ae165d8a")
+)
+SELECT max(token_id)
+FROM LR_Token_Dict
 
 @transform_pandas(
     Output(rid="ri.vector.main.execute.cbee316e-dbee-48cf-a99e-51f0ca3b99f7"),
