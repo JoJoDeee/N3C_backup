@@ -149,6 +149,20 @@ group by a.person_id, a.visit_occurrence_id, a.procedure_concept_id, a.procedure
 /* need to add to the group by the condition start date for records with null visit_occurrence*/
 
 @transform_pandas(
+    Output(rid="ri.vector.main.execute.aba191bc-6ca8-4cc8-9639-47ea93fca436"),
+    L3C_full_Cohort_Cl1=Input(rid="ri.foundry.main.dataset.d33cec4b-0c96-4a10-892d-377734140464"),
+    condition_occurrence=Input(rid="ri.foundry.main.dataset.526c0452-7c18-46b6-8a5d-59be0b79a10b"),
+    visit_occurrence=Input(rid="ri.foundry.main.dataset.3f74d43a-d981-4e17-93f0-21c811c57aab")
+)
+
+SELECT a.person_id, condition_concept_id, condition_source_concept_id, condition_type_concept_name, nvl(min(visit_start_date), min(condition_start_date)) event_start,  nvl(max(visit_end_date), max(condition_end_date)) event_end
+FROM (select x.* from L3C_full_Cohort_Cl1 y inner join condition_occurrence x on y.person_id=x.person_id where nvl(x.condition_start_date,condition_end_date)< y.first_diagnosis_date +28)a
+left join visit_occurrence b
+on a.visit_occurrence_id=b.visit_occurrence_id
+group by a.person_id, a.visit_occurrence_id, a.condition_concept_id, a.condition_source_concept_id, a.condition_type_concept_name
+/* need to add to the group by the condition start date for records with null visit_occurrence*/
+
+@transform_pandas(
     Output(rid="ri.foundry.main.dataset.68e4b901-9c3c-4950-b785-531a42288f56"),
     L3C_full_Cohort_Cl1=Input(rid="ri.foundry.main.dataset.d33cec4b-0c96-4a10-892d-377734140464"),
     person=Input(rid="ri.foundry.main.dataset.af5e5e91-6eeb-4b14-86df-18d84a5aa010")
@@ -159,7 +173,7 @@ where person_id in (select person_id from L3C_full_Cohort_Cl1)
 group by person_id, year_of_birth , data_partner_id, gender_concept_name, race_concept_name, ethnicity_concept_name
 
 @transform_pandas(
-    Output(rid="ri.vector.main.execute.9fdb90b2-1555-4653-b463-312eb9fc17c1"),
+    Output(rid="ri.foundry.main.dataset.43283789-2886-4188-9471-acdedb031b31"),
     L3C_full_Cohort_Cl1=Input(rid="ri.foundry.main.dataset.d33cec4b-0c96-4a10-892d-377734140464"),
     observation=Input(rid="ri.foundry.main.dataset.6ed38f3b-3fc9-4131-89d9-e443bb8c54fc"),
     visit_occurrence=Input(rid="ri.foundry.main.dataset.3f74d43a-d981-4e17-93f0-21c811c57aab")
