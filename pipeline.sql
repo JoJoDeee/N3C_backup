@@ -339,7 +339,7 @@ and range_high is not null
 and range_low is not null
 
 @transform_pandas(
-    Output(rid="ri.vector.main.execute.9681e2b8-7359-4688-ac99-916c57d35774"),
+    Output(rid="ri.foundry.main.dataset.9f439ba5-4fef-4e59-876d-cd1bec3ed03e"),
     Lr_labs_numeric=Input(rid="ri.foundry.main.dataset.7ffac49e-e221-4a1a-a06e-4523c578befb"),
     visit_occurrence=Input(rid="ri.foundry.main.dataset.3f74d43a-d981-4e17-93f0-21c811c57aab")
 )
@@ -408,6 +408,31 @@ where value_concept_name > '999999'
 and pcnt>250 ---->100 551, >200 433
 group by value_concept_name
 order by cid desc, ptotal desc,value_concept_name
+
+@transform_pandas(
+    Output(rid="ri.vector.main.execute.bb2bb4e4-44a5-40e8-934c-d29065a65a74"),
+    LR_Data_p1=Input(rid="ri.foundry.main.dataset.a8b43610-4e0c-44fc-9bec-02c189b050aa"),
+    LR_Data_p2=Input(rid="ri.foundry.main.dataset.dca2ca52-0cab-46c8-8247-81aafea460f6"),
+    LR_demo_pervisit=Input(rid="ri.foundry.main.dataset.b30369e2-4fa9-45fa-b91c-b8640a4b64bf"),
+    concept=Input(rid="ri.foundry.main.dataset.5cb3c4a3-327a-47bf-a8bf-daf0cafe6772")
+)
+select a.*  from
+(SELECT event_cid, count(distinct person_id) pcnt, count(*) cins 
+FROM LR_Data_p1
+group by event_cid) a
+inner join concept b on  substring(a.event_cid,3) = b.concept_id ---inner join mostly NLP have no identified concepts, I need to clean the NLP table as well
+union
+select a.* from
+(SELECT event_cid, count(distinct person_id) pcnt, count(*) cins 
+FROM LR_Data_p2
+group by event_cid) a
+inner join concept b on  split(a.event_cid,'_')[1] = b.concept_id
+where b.concept_class_id != 'Context-dependent'
+union
+SELECT event_cid, count(distinct person_id) pcnt, count(*) cins 
+FROM LR_demo_pervisit
+where event_cid not like 'a_-%'
+group by event_cid
 
 @transform_pandas(
     Output(rid="ri.vector.main.execute.4ff42040-a0f4-4094-ac6f-e470a4e0d88e"),
