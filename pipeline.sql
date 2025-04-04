@@ -264,7 +264,7 @@ group by a.person_id, a.visit_occurrence_id, a.condition_concept_id, a.condition
 /* need to add to the group by the condition start date for records with null visit_occurrence*/
 
 @transform_pandas(
-    Output(rid="ri.vector.main.execute.2d813545-fb14-4a62-902c-490db1b508ac"),
+    Output(rid="ri.foundry.main.dataset.14466dc5-bd18-4cb7-ba23-f2a319451bdc"),
     L3C_full_Cohort_Cl1=Input(rid="ri.foundry.main.dataset.d33cec4b-0c96-4a10-892d-377734140464"),
     LR_Data=Input(rid="ri.foundry.main.dataset.36a1e7d3-a156-4b95-8890-fc9259031682"),
     LR_Token_Dict=Input(rid="ri.foundry.main.dataset.3d445cd3-5fb9-4e3b-9130-59f9ae165d8a")
@@ -380,6 +380,13 @@ on a.event_cid=b.event_cid
 group by a.person_id, b.token_id) x 
 inner join (select person_id, pasc_lbl , cvd_to_pasc from L3C_full_Cohort_Cl1 where cvd_to_pasc>28 and tset='Dev') z on x.person_id=z.person_id
 Window w as (partition by x.person_id order by  min_ev_dt rows between unbounded preceding and unbounded following)
+
+@transform_pandas(
+    Output(rid="ri.vector.main.execute.f1b46593-8133-4be8-807f-4b204e58a242"),
+    LR_data_token_pervisit_list=Input(rid="ri.foundry.main.dataset.2833c21b-3312-4a6a-933e-220ac6990dba")
+)
+SELECT person_id, event_date, array(array(daystonext),token_list) vis_list
+FROM LR_data_token_pervisit_list
 
 @transform_pandas(
     Output(rid="ri.foundry.main.dataset.bb3c3d46-251f-4fde-b138-76bf9b8300e5"),
