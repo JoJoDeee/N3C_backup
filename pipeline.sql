@@ -1,7 +1,7 @@
 
 
 @transform_pandas(
-    Output(rid="ri.vector.main.execute.4047f814-2d0b-4531-bfb7-84a5a35cbff8"),
+    Output(rid="ri.foundry.main.dataset.d33cec4b-0c96-4a10-892d-377734140464"),
     L3C_full_cohort=Input(rid="ri.vector.main.execute.d0e94f9e-2fe3-4c5e-abed-11c5d1010938")
 )
 SELECT *
@@ -106,6 +106,16 @@ order by -data_partner_id,pcnt desc
 266	29
 135	13
 181	2*/
+
+@transform_pandas(
+    Output(rid="ri.vector.main.execute.b52be24b-0479-4ace-85c4-df023cadf200"),
+    L3C_full_Cohort_Cl1=Input(rid="ri.foundry.main.dataset.d33cec4b-0c96-4a10-892d-377734140464"),
+    person=Input(rid="ri.foundry.main.dataset.af5e5e91-6eeb-4b14-86df-18d84a5aa010")
+)
+SELECT person_id, nvl(year_of_birth, 1920) yob, data_partner_id, gender_concept_name, race_concept_name, ethnicity_concept_name
+FROM person
+where person_id in (select person_id from L3C_full_Cohort_Cl1)
+group by person_id, year_of_birth , data_partner_id, gender_concept_name, race_concept_name, ethnicity_concept_name
 
 @transform_pandas(
     Output(rid="ri.vector.main.execute.545c9bfb-4fd3-4a6b-acfa-0c5d8441e27f"),
