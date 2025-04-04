@@ -108,6 +108,45 @@ order by -data_partner_id,pcnt desc
 181	2*/
 
 @transform_pandas(
+    Output(rid="ri.foundry.main.dataset.a8b43610-4e0c-44fc-9bec-02c189b050aa"),
+    LR_Med=Input(rid="ri.foundry.main.dataset.666d15ca-cbfc-4168-a5c0-99820f854a0b"),
+    LR_NLP=Input(rid="ri.foundry.main.dataset.a9dcd144-e75a-4096-960f-5e0dfea529d0"),
+    LR_Proc=Input(rid="ri.foundry.main.dataset.93073889-1614-4ff4-8685-a9e7acf72b4a"),
+    LR_cond=Input(rid="ri.foundry.main.dataset.20db8a95-45d4-4cc9-8c6d-b5ec254e03e6")
+)
+SELECT person_id, concat('M_',cast(drug_concept_id as string)) event_cid, nvl(event_start, event_end) event_date
+FROM LR_Med
+union 
+SELECT person_id, concat('D_',cast(condition_concept_id as string)) event_cid, nvl(event_start, event_end) event_date
+FROM LR_cond
+where condition_concept_id>0
+union --- may need to remove it 
+SELECT person_id, concat('D_',cast(condition_source_concept_id as string)) event_cid, nvl(event_start, event_end) event_date
+FROM LR_cond
+where condition_source_concept_id>0
+union 
+SELECT person_id, concat('P_',cast(procedure_concept_id as string)) event_cid, nvl(min(event_start), max(event_end)) event_date
+FROM LR_Proc
+where procedure_concept_id>0
+group by person_id, procedure_concept_id
+union 
+SELECT person_id, concat('N_',cast(note_nlp_concept_id as string)) event_cid, nvl(min(event_start), max(event_end)) event_date
+FROM LR_NLP
+where note_nlp_concept_id>0
+group by person_id, note_nlp_concept_id
+
+@transform_pandas(
+    Output(rid="ri.vector.main.execute.26001c9b-9d63-4222-b6f7-64057f6697e6"),
+    L3C_full_Cohort_Cl1=Input(rid="ri.foundry.main.dataset.d33cec4b-0c96-4a10-892d-377734140464"),
+    LR_Measure=Input(rid="ri.foundry.main.dataset.6ec68a02-3efd-4920-8b84-28ecec2a9258")
+)
+select x.* 
+from L3C_full_Cohort_Cl1 y 
+inner join LR_Measure x 
+on y.person_id=x.person_id 
+where nvl(x.measurement_date, date(measurement_datetime)) < y.first_diagnosis_date +28 and visit_occurrence_id>'0' 
+
+@transform_pandas(
     Output(rid="ri.foundry.main.dataset.6ec68a02-3efd-4920-8b84-28ecec2a9258"),
     L3C_full_Cohort_Cl1=Input(rid="ri.foundry.main.dataset.d33cec4b-0c96-4a10-892d-377734140464"),
     measurement=Input(rid="ri.foundry.main.dataset.29834e2c-f924-45e8-90af-246d29456293")
@@ -183,7 +222,7 @@ where person_id in (select person_id from L3C_full_Cohort_Cl1)
 group by person_id, year_of_birth , data_partner_id, gender_concept_name, race_concept_name, ethnicity_concept_name
 
 @transform_pandas(
-    Output(rid="ri.vector.main.execute.7668b08f-fb74-43c0-abbe-9befb83b37dd"),
+    Output(rid="ri.foundry.main.dataset.59884e01-0c97-41a1-b80b-61a2f385874a"),
     L3C_full_Cohort_Cl1=Input(rid="ri.foundry.main.dataset.d33cec4b-0c96-4a10-892d-377734140464"),
     LR_observ=Input(rid="ri.foundry.main.dataset.43283789-2886-4188-9471-acdedb031b31"),
     visit_occurrence=Input(rid="ri.foundry.main.dataset.3f74d43a-d981-4e17-93f0-21c811c57aab")
