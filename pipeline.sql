@@ -108,7 +108,21 @@ order by -data_partner_id,pcnt desc
 181	2*/
 
 @transform_pandas(
-    Output(rid="ri.vector.main.execute.b52be24b-0479-4ace-85c4-df023cadf200"),
+    Output(rid="ri.vector.main.execute.b6e67e0a-e36b-4086-b232-ca68a880764f"),
+    L3C_full_Cohort_Cl1=Input(rid="ri.foundry.main.dataset.d33cec4b-0c96-4a10-892d-377734140464"),
+    procedure_occurrence=Input(rid="ri.foundry.main.dataset.f8826e21-741d-49bb-a7eb-47ea98bb2b5f"),
+    visit_occurrence=Input(rid="ri.foundry.main.dataset.3f74d43a-d981-4e17-93f0-21c811c57aab")
+)
+SELECT a.person_id, procedure_concept_id, procedure_source_concept_id, ---procedure_type_concept_name,
+ nvl(min(visit_start_date), min(procedure_date)) event_start,  nvl(max(visit_end_date), max(procedure_date)) event_end
+FROM  (select x.* from L3C_full_Cohort_Cl1 y inner join procedure_occurrence x on y.person_id=x.person_id where procedure_date < y.first_diagnosis_date +28)a
+left join visit_occurrence b
+on a.visit_occurrence_id=b.visit_occurrence_id
+group by a.person_id, a.visit_occurrence_id, a.procedure_concept_id, a.procedure_source_concept_id ---, a.procedure_type_concept_name
+/* need to add to the group by the condition start date for records with null visit_occurrence*/
+
+@transform_pandas(
+    Output(rid="ri.foundry.main.dataset.68e4b901-9c3c-4950-b785-531a42288f56"),
     L3C_full_Cohort_Cl1=Input(rid="ri.foundry.main.dataset.d33cec4b-0c96-4a10-892d-377734140464"),
     person=Input(rid="ri.foundry.main.dataset.af5e5e91-6eeb-4b14-86df-18d84a5aa010")
 )
