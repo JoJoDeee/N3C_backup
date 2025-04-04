@@ -249,7 +249,7 @@ where person_id in (select person_id from L3C_full_Cohort_Cl1)
 group by person_id, year_of_birth , data_partner_id, gender_concept_name, race_concept_name, ethnicity_concept_name
 
 @transform_pandas(
-    Output(rid="ri.vector.main.execute.8be67a20-ca6a-40a8-8977-18a61a205d45"),
+    Output(rid="ri.foundry.main.dataset.b30369e2-4fa9-45fa-b91c-b8640a4b64bf"),
     Lr_demo_cleaned=Input(rid="ri.foundry.main.dataset.b2be9303-e59f-43c7-8143-7c8ffc496563"),
     person_events=Input(rid="ri.vector.main.execute.cbee316e-dbee-48cf-a99e-51f0ca3b99f7")
 )
@@ -381,6 +381,17 @@ and (a.OTHERIMMUNOCOMPROMISED_post_covid_indicator=0 or (a.OTHERIMMUNOCOMPROMISE
 and (a.PULMONARYEMBOLISM_post_covid_indicator=0 or (a.PULMONARYEMBOLISM_post_covid_indicator=1 and a.PULMONARYEMBOLISM_before_covid_indicator=1)) 
 
 -------------------5,491,245 ctrls
+
+@transform_pandas(
+    Output(rid="ri.vector.main.execute.668d4b41-f7e6-44dd-a1c0-35a061d9baf6"),
+    LR_Measure_QC=Input(rid="ri.foundry.main.dataset.45e34b10-25ca-4f8b-978e-fcc64619deca")
+)
+SELECT value_concept_name, count(distinct nvalue_as_concept_id) idcnt, count(distinct measurement_concept_id) cid, sum(pcnt) ptotal
+FROM LR_Measure_QC
+where value_concept_name > '999999'
+and pcnt>250 ---->100 551, >200 433
+group by value_concept_name
+order by cid desc, ptotal desc,value_concept_name
 
 @transform_pandas(
     Output(rid="ri.vector.main.execute.4ff42040-a0f4-4094-ac6f-e470a4e0d88e"),
