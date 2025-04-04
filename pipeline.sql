@@ -165,7 +165,7 @@ where person_id in (select person_id from L3C_full_Cohort_Cl1)
 and measurement_concept_id>0
 
 @transform_pandas(
-    Output(rid="ri.vector.main.execute.ec94c07a-cab3-45fc-a6b2-c05252e5b8de"),
+    Output(rid="ri.foundry.main.dataset.45e34b10-25ca-4f8b-978e-fcc64619deca"),
     LR_Meas=Input(rid="ri.foundry.main.dataset.659b8f38-8d2d-49aa-a9eb-f8876da90fc0")
 )
 SELECT measurement_concept_id, measurement_concept_name,
@@ -297,6 +297,29 @@ on x.observation_concept_id=b.concept_id
 --inner join concept d
 --on a.value_as_concept_id=c.concept_class_id
 */
+
+@transform_pandas(
+    Output(rid="ri.vector.main.execute.18b8889b-ca0d-450a-975a-b7d8f9582d73"),
+    LR_Meas=Input(rid="ri.foundry.main.dataset.659b8f38-8d2d-49aa-a9eb-f8876da90fc0"),
+    visit_occurrence=Input(rid="ri.foundry.main.dataset.3f74d43a-d981-4e17-93f0-21c811c57aab")
+)
+SELECT a.person_id, a.measurement_concept_id, 
+ nvl(min(visit_start_date), min(nvl(measurement_date, date(measurement_datetime))) ) event_start,  nvl(max(visit_end_date), max(nvl(measurement_date, date(measurement_datetime)))) event_end
+FROM  LR_Meas a
+inner join visit_occurrence b
+on a.visit_occurrence_id=b.visit_occurrence_id
+where measurement_concept_name is not null
+group by a.person_id, a.measurement_concept_id,a.visit_occurrence_id
+
+@transform_pandas(
+    Output(rid="ri.foundry.main.dataset.7ffac49e-e221-4a1a-a06e-4523c578befb"),
+    LR_Meas=Input(rid="ri.foundry.main.dataset.659b8f38-8d2d-49aa-a9eb-f8876da90fc0")
+)
+SELECT *
+FROM LR_Meas
+where value_as_number is not null
+and range_high is not null
+and range_low is not null
 
 @transform_pandas(
     Output(rid="ri.vector.main.execute.545c9bfb-4fd3-4a6b-acfa-0c5d8441e27f"),
