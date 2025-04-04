@@ -264,7 +264,7 @@ group by a.person_id, a.visit_occurrence_id, a.condition_concept_id, a.condition
 /* need to add to the group by the condition start date for records with null visit_occurrence*/
 
 @transform_pandas(
-    Output(rid="ri.vector.main.execute.403ecec0-9cdc-4b9e-9c29-dd70a406cfeb"),
+    Output(rid="ri.foundry.main.dataset.2833c21b-3312-4a6a-933e-220ac6990dba"),
     LR_Data=Input(rid="ri.foundry.main.dataset.36a1e7d3-a156-4b95-8890-fc9259031682"),
     Token_dict_boQC=Input(rid="ri.foundry.main.dataset.0ac32c1c-c3eb-4ea5-b8b0-46fddb6f4711")
 )
@@ -350,6 +350,21 @@ on x.observation_concept_id=b.concept_id
 --inner join concept d
 --on a.value_as_concept_id=c.concept_class_id
 */
+
+@transform_pandas(
+    Output(rid="ri.vector.main.execute.902b4050-dbdd-4bd2-8f3f-ed698fb0bd34"),
+    L3C_full_Cohort_Cl1=Input(rid="ri.foundry.main.dataset.d33cec4b-0c96-4a10-892d-377734140464"),
+    LR_Data=Input(rid="ri.foundry.main.dataset.36a1e7d3-a156-4b95-8890-fc9259031682"),
+    Token_dict_boQC=Input(rid="ri.foundry.main.dataset.0ac32c1c-c3eb-4ea5-b8b0-46fddb6f4711")
+)
+select distinct x.person_id, z.pasc_lbl, nvl(z.cvd_to_pasc,1000) tte, collect_list(token_id) over w tok_list
+from
+(SELECT a.person_id, b.token_id, min(a.event_date) min_ev_dt
+FROM LR_Data a inner join Token_dict_boQC b
+on a.event_cid=b.event_cid
+group by a.person_id, b.token_id) x 
+inner join (select person_id, pasc_lbl , cvd_to_pasc from L3C_full_Cohort_Cl1 where cvd_to_pasc>28 and tset='Dev') z on x.person_id=z.person_id
+Window w as (partition by x.person_id order by  min_ev_dt rows between unbounded preceding and unbounded following)
 
 @transform_pandas(
     Output(rid="ri.foundry.main.dataset.bb3c3d46-251f-4fde-b138-76bf9b8300e5"),
