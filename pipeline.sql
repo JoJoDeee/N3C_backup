@@ -136,7 +136,15 @@ where note_nlp_concept_id>0
 group by person_id, note_nlp_concept_id
 
 @transform_pandas(
-    Output(rid="ri.vector.main.execute.26001c9b-9d63-4222-b6f7-64057f6697e6"),
+    Output(rid="ri.vector.main.execute.1bd2757d-9d38-42f9-b282-e1eda48af329"),
+    LR_obs=Input(rid="ri.foundry.main.dataset.59884e01-0c97-41a1-b80b-61a2f385874a")
+)
+SELECT person_id, concat('O_',cast(observation_concept_id as string),'_',cast(qualifier_concept_id as string),'_',cast(value_concept_id as string)) event_cid, nvl(event_start, event_end) event_date
+FROM LR_obs
+group by person_id, concat('O_',cast(observation_concept_id as string),'_',cast(qualifier_concept_id as string),'_',cast(value_concept_id as string)), nvl(event_start, event_end)
+
+@transform_pandas(
+    Output(rid="ri.foundry.main.dataset.659b8f38-8d2d-49aa-a9eb-f8876da90fc0"),
     L3C_full_Cohort_Cl1=Input(rid="ri.foundry.main.dataset.d33cec4b-0c96-4a10-892d-377734140464"),
     LR_Measure=Input(rid="ri.foundry.main.dataset.6ec68a02-3efd-4920-8b84-28ecec2a9258")
 )
