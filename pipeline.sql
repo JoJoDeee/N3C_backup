@@ -456,7 +456,7 @@ SELECT *
 FROM Pts1_cl_summary_hy a
 where pasc_lbl=0
 and a.Long_COVID_clinic_visit_post_covid_indicator=0 ---- =1: 2191 rows, will drop from my controls, will not add to cases now
-and (a.PEPTICULCER_post_covid_indicator=0 or (a.PEPTICULCER_post_covid_indicator=1 and a.PEPTICULCER_before_covid_indicator=1))----- PU after COVID but not before 16753, and PU before and after 25095, exclude those
+and (a.PEPTICULCER_post_covid_indicator=0 or (a.PEPTICULCER_post_covid_indicator=1 and a.PEPTICULCER_before_or_day_of_covid_indicator=1))----- PU after COVID but not before 16753, and PU before and after 25095, exclude those
 and (a.MILDLIVERDISEASE_post_covid_indicator=0 or (a.MILDLIVERDISEASE_post_covid_indicator=1 and a.MILDLIVERDISEASE_before_covid_indicator=1)) 
 and (a.MODERATESEVERELIVERDISEASE_post_covid_indicator=0 or (a.MODERATESEVERELIVERDISEASE_post_covid_indicator=1 and a.MODERATESEVERELIVERDISEASE_before_covid_indicator=1)) 
 and (a.THALASSEMIA_post_covid_indicator=0 or (a.THALASSEMIA_post_covid_indicator=1 and a.THALASSEMIA_before_covid_indicator=1)) 
