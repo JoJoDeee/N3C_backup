@@ -440,8 +440,7 @@ where measurement_concept_name is not null
 group by a.person_id, a.measurement_concept_id,a.visit_occurrence_id
 
 @transform_pandas(
-    Output(rid="ri.vector.main.execute.545c9bfb-4fd3-4a6b-acfa-0c5d8441e27f"),
-    Pts1_cl_summary_hy=Input(rid="ri.foundry.main.dataset.61837675-d14e-4324-886b-6b489789bf96")
+    Output(rid="ri.vector.main.execute.545c9bfb-4fd3-4a6b-acfa-0c5d8441e27f")
 )
 SELECT *
 FROM Pts1_cl_summary_hy
@@ -449,8 +448,7 @@ where pasc_lbl=1
 and pasc_start_date> first_diagnosis_date
 
 @transform_pandas(
-    Output(rid="ri.vector.main.execute.45b0beae-ce13-4433-b3f9-443b04ef2e59"),
-    Pts1_cl_summary_hy=Input(rid="ri.foundry.main.dataset.61837675-d14e-4324-886b-6b489789bf96")
+    Output(rid="ri.vector.main.execute.45b0beae-ce13-4433-b3f9-443b04ef2e59")
 )
 SELECT *
 FROM Pts1_cl_summary_hy a
