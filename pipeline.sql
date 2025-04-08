@@ -440,7 +440,8 @@ where measurement_concept_name is not null
 group by a.person_id, a.measurement_concept_id,a.visit_occurrence_id
 
 @transform_pandas(
-    Output(rid="ri.vector.main.execute.545c9bfb-4fd3-4a6b-acfa-0c5d8441e27f")
+    Output(rid="ri.vector.main.execute.545c9bfb-4fd3-4a6b-acfa-0c5d8441e27f"),
+    Pts1_cl_summary_hy=Input(rid="ri.foundry.main.dataset.61837675-d14e-4324-886b-6b489789bf96")
 )
 SELECT *
 FROM Pts1_cl_summary_hy
