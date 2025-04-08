@@ -14,18 +14,18 @@ and first_diagnosis_date > '2019-09-01'
     PASC_Cases=Input(rid="ri.vector.main.execute.545c9bfb-4fd3-4a6b-acfa-0c5d8441e27f"),
     PASC_Ctrl=Input(rid="ri.vector.main.execute.45b0beae-ce13-4433-b3f9-443b04ef2e59")
 )
-select person_id ,pasc_lbl,pasc_start_date,first_diagnosis_date, datediff(pasc_start_date,first_diagnosis_date) cvd_to_pasc, data_partner_id, state, gender, race, ethnicity, age_at_covid, year_of_birth,'Dev' tset 
+select person_id ,pasc_lbl,pasc_start_date,first_diagnosis_date, datediff(pasc_start_date,first_diagnosis_date) cvd_to_pasc, data_partner_id, state, gender_1, race_1, ethnicity_1, age_at_covid, year_of_birth,'Dev' tset 
 from PASC_Cases
 where data_partner_id in (569,399,134,688,726,819,943,939 ,264,793,5,828,376,526,207,808,829,77,294,439, 770,213,198,406,813,507,966,901,23,157,10,908,260,336,325,353, 850,524,698,578,785,183,285,787,25,113,1003,170,243,478,200,266,135)
 union 
-select  person_id ,pasc_lbl,pasc_start_date,first_diagnosis_date, datediff(pasc_start_date,first_diagnosis_date) cvd_to_pasc, data_partner_id, state, gender, race, ethnicity, age_at_covid, year_of_birth,'ExternalVal' tset   from PASC_Cases
+select  person_id ,pasc_lbl,pasc_start_date,first_diagnosis_date, datediff(pasc_start_date,first_diagnosis_date) cvd_to_pasc, data_partner_id, state, gender_1, race_1, ethnicity_1, age_at_covid, year_of_birth,'ExternalVal' tset   from PASC_Cases
 where data_partner_id in (75,960,25,605,181)
 union
-select person_id ,pasc_lbl,pasc_start_date,first_diagnosis_date, datediff(nvl(pasc_start_date,max_diag_date),first_diagnosis_date) cvd_to_pasc, data_partner_id, state, gender, race, ethnicity, age_at_covid, year_of_birth,'Dev' tset 
+select person_id ,pasc_lbl,pasc_start_date,first_diagnosis_date, datediff(nvl(pasc_start_date,max_diag_date),first_diagnosis_date) cvd_to_pasc, data_partner_id, state, gender_1, race_1, ethnicity_1, age_at_covid, year_of_birth,'Dev' tset 
 from PASC_Ctrl
 where data_partner_id in (569,399,134,688,726,819,943,939 ,264,793,5,828,376,526,207,808,829,77,294,439, 770,213,198,406,813,507,966,901,23,157,10,908,260,336,325,353, 850,524,698,578,785,183,285,787,25,113,1003,170,243,478,200,266,135)
 union 
-select  person_id ,pasc_lbl,pasc_start_date,first_diagnosis_date, datediff(nvl(pasc_start_date,max_diag_date),first_diagnosis_date), data_partner_id, state, gender, race, ethnicity, age_at_covid, year_of_birth,'ExternalVal' tset   from PASC_Ctrl
+select  person_id ,pasc_lbl,pasc_start_date,first_diagnosis_date, datediff(nvl(pasc_start_date,max_diag_date),first_diagnosis_date), data_partner_id, state, gender_1, race_1, ethnicity_1, age_at_covid, year_of_birth,'ExternalVal' tset   from PASC_Ctrl
 where data_partner_id in (75,960,25,605,181)
 ;
 
