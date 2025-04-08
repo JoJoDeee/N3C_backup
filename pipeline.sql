@@ -449,7 +449,8 @@ where pasc_lbl=1
 and pasc_start_date> first_diagnosis_date
 
 @transform_pandas(
-    Output(rid="ri.vector.main.execute.45b0beae-ce13-4433-b3f9-443b04ef2e59")
+    Output(rid="ri.vector.main.execute.45b0beae-ce13-4433-b3f9-443b04ef2e59"),
+    Pts1_cl_summary_hy=Input(rid="ri.foundry.main.dataset.61837675-d14e-4324-886b-6b489789bf96")
 )
 SELECT *
 FROM Pts1_cl_summary_hy a
