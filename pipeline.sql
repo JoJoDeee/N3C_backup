@@ -313,7 +313,7 @@ group by person_id, year_of_birth , data_partner_id, gender_concept_name, race_c
 
 @transform_pandas(
     Output(rid="ri.foundry.main.dataset.b30369e2-4fa9-45fa-b91c-b8640a4b64bf"),
-    Lr_demo_cleaned=Input(rid="ri.foundry.main.dataset.b2be9303-e59f-43c7-8143-7c8ffc496563"),
+    LR_demo=Input(rid="ri.foundry.main.dataset.68e4b901-9c3c-4950-b785-531a42288f56"),
     person_events=Input(rid="ri.vector.main.execute.cbee316e-dbee-48cf-a99e-51f0ca3b99f7")
 )
 SELECT a.person_id, concat('g_',b.gender_concept_name) event_cid, a.event_date
