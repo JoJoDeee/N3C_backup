@@ -316,17 +316,29 @@ group by person_id, year_of_birth , data_partner_id, gender_concept_name, race_c
     LR_demo=Input(rid="ri.foundry.main.dataset.68e4b901-9c3c-4950-b785-531a42288f56"),
     person_events=Input(rid="ri.vector.main.execute.cbee316e-dbee-48cf-a99e-51f0ca3b99f7")
 )
+-- SELECT a.person_id, concat('g_',b.gender_concept_name) event_cid, a.event_date
+-- FROM person_events a inner join Lr_demo_cleaned b on a.person_id=b.person_id
+-- union 
+-- SELECT a.person_id, concat('r_',b.race_concept_name) event_cid, a.event_date
+-- FROM person_events a inner join Lr_demo_cleaned b on a.person_id=b.person_id
+-- union 
+-- SELECT a.person_id, concat('e_',b.ethnicity_concept_name) event_cid, a.event_date
+-- FROM person_events a inner join Lr_demo_cleaned b on a.person_id=b.person_id
+-- union
+-- SELECT a.person_id, concat('a_',cast(( year(event_date)-yob  ) as string) )event_cid, a.event_date
+-- FROM person_events a inner join Lr_demo_cleaned b on a.person_id=b.person_id
+
 SELECT a.person_id, concat('g_',b.gender_concept_name) event_cid, a.event_date
-FROM person_events a inner join Lr_demo_cleaned b on a.person_id=b.person_id
+FROM person_events a inner join LR_demo b on a.person_id=b.person_id
 union 
 SELECT a.person_id, concat('r_',b.race_concept_name) event_cid, a.event_date
-FROM person_events a inner join Lr_demo_cleaned b on a.person_id=b.person_id
+FROM person_events a inner join LR_demo b on a.person_id=b.person_id
 union 
 SELECT a.person_id, concat('e_',b.ethnicity_concept_name) event_cid, a.event_date
-FROM person_events a inner join Lr_demo_cleaned b on a.person_id=b.person_id
+FROM person_events a inner join LR_demo b on a.person_id=b.person_id
 union
 SELECT a.person_id, concat('a_',cast(( year(event_date)-yob  ) as string) )event_cid, a.event_date
-FROM person_events a inner join Lr_demo_cleaned b on a.person_id=b.person_id
+FROM person_events a inner join LR_demo b on a.person_id=b.person_id
 
 @transform_pandas(
     Output(rid="ri.foundry.main.dataset.59884e01-0c97-41a1-b80b-61a2f385874a"),
