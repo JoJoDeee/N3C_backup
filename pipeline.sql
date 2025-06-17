@@ -607,3 +607,10 @@ SELECT *
 FROM concept
 where concept_id = 35207173
 
+@transform_pandas(
+    Output(rid="ri.vector.main.execute.4803145a-e140-4fe9-b689-fa693d386134"),
+    cohort_summary_2=Input(rid="ri.foundry.main.dataset.b62dbfc6-912e-4879-853d-3905740821f4")
+)
+SELECT *
+FROM cohort_summary_2
+
