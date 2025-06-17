@@ -735,7 +735,7 @@ SELECT
     END
   ) AS any_covid_vaccine_occurrence
 
-FROM cohort_summary AS c
+FROM cohort_sumamry AS c
 LEFT JOIN Pts1_cl_summary_hy AS p
   ON c.person_id = p.person_id;
 
