@@ -735,7 +735,14 @@ SELECT
     END
   ) AS any_covid_vaccine_occurrence
 
-FROM cohort_sumamry AS c
+FROM cohort_sumamryI AS c
 LEFT JOIN Pts1_cl_summary_hy AS p
   ON c.person_id = p.person_id;
+
+@transform_pandas(
+    Output(rid="ri.vector.main.execute.d44aefcc-0a7a-49ce-b0fb-cc2eec53450f"),
+    LR_Data=Input(rid="ri.foundry.main.dataset.36a1e7d3-a156-4b95-8890-fc9259031682")
+)
+SELECT *
+FROM LR_Data
 
