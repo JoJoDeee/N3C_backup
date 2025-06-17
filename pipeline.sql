@@ -581,3 +581,10 @@ SELECT *
 FROM concept
 where concept_id = 35207173
 
+@transform_pandas(
+    Output(rid="ri.vector.main.execute.0e13ba30-64db-4694-afe2-93bd9bcfd54a"),
+    dev_data_rand_split=Input(rid="ri.foundry.main.dataset.f44a39fd-75e1-4937-8061-6ca83c9771a4")
+)
+SELECT *
+FROM dev_data_rand_split
+
