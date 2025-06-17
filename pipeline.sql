@@ -739,3 +739,10 @@ FROM cohort_sumamryI AS c
 LEFT JOIN Pts1_cl_summary_hy AS p
   ON c.person_id = p.person_id;
 
+@transform_pandas(
+    Output(rid="ri.vector.main.execute.899eec4e-12ed-4c17-bd8f-48b267950c69"),
+    QC_tokens=Input(rid="ri.foundry.main.dataset.67819035-45f5-4be0-b10f-64404d88e22d")
+)
+SELECT *
+FROM QC_tokens
+
