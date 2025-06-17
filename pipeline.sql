@@ -567,6 +567,16 @@ LEFT JOIN LR_demo AS l
   ON d.person_id = l.person_id;
 
 @transform_pandas(
+    Output(rid="ri.foundry.main.dataset.b62dbfc6-912e-4879-853d-3905740821f4"),
+    Pts1_cl_summary_hy=Input(rid="ri.foundry.main.dataset.61837675-d14e-4324-886b-6b489789bf96"),
+    cohort_sumamry=Input(rid="ri.foundry.main.dataset.8ec64ede-04fe-4468-8d66-2e3a5a69634f")
+)
+SELECT c.*, p.DEMENTIA_before_or_day_of_covid_indicator,p.DEMENTIA_post_covid_indicator, p.CARDIOMYOPATHIES_before_or_day_of_covid_indicator,p.CARDIOMYOPATHIES_post_covid_indicator, p.CEREBROVASCULARDISEASE_before_or_day_of_covid_indicator, p.CEREBROVASCULARDISEASE_post_covid_indicator, p.CORONARYARTERYDISEASE_before_or_day_of_covid_indicator, p.CORONARYARTERYDISEASE_post_covid_indicator, p.DEPRESSION_before_or_day_of_covid_indicator, p.DEPRESSION_post_covid_indicator, p.DIABETESCOMPLICATED_before_or_day_of_covid_indicator, p.DIABETESCOMPLICATED_post_covid_indicator, p.HEARTFAILURE_before_or_day_of_covid_indicator,p.HEARTFAILURE_post_covid_indicator, p.HEMIPLEGIAORPARAPLEGIA_before_or_day_of_covid_indicator, p.HEMIPLEGIAORPARAPLEGIA_post_covid_indicator, p.MYOCARDIALINFARCTION_before_or_day_of_covid_indicator, p.MYOCARDIALINFARCTION_post_covid_indicator, p.PSYCHOSIS_before_or_day_of_covid_indicator, p.PSYCHOSIS_post_covid_indicator,p.SUBSTANCEABUSE_before_or_day_of_covid_indicator, p.SUBSTANCEABUSE_post_covid_indicator, p.number_of_COVID_vaccine_doses_before_or_day_of_covid, p.Long_COVID_clinic_visit_post_covid_indicator
+FROM cohort_sumamry as c
+LEFT JOIN Pts1_cl_summary_hy as p
+ON c.person_id = p.person_id
+
+@transform_pandas(
     Output(rid="ri.vector.main.execute.5649f30e-a63d-439b-80d0-3727846059ed"),
     LR_Token_Dict=Input(rid="ri.foundry.main.dataset.3d445cd3-5fb9-4e3b-9130-59f9ae165d8a")
 )
@@ -596,14 +606,4 @@ where pcnt<500 ---- 20 77k,100 46k, 500 24k, 1000 17K
 SELECT *
 FROM concept
 where concept_id = 35207173
-
-@transform_pandas(
-    Output(rid="ri.vector.main.execute.dd12d98a-8d7c-47fe-b687-93dac4903606"),
-    Pts1_cl_summary_hy=Input(rid="ri.foundry.main.dataset.61837675-d14e-4324-886b-6b489789bf96"),
-    cohort_sumamry=Input(rid="ri.foundry.main.dataset.8ec64ede-04fe-4468-8d66-2e3a5a69634f")
-)
-SELECT c.*, p.DEMENTIA_before_or_day_of_covid_indicator,p.DEMENTIA_post_covid_indicator, p.CARDIOMYOPATHIES_before_or_day_of_covid_indicator,p.CARDIOMYOPATHIES_post_covid_indicator, p.CEREBROVASCULARDISEASE_before_or_day_of_covid_indicator, p.CEREBROVASCULARDISEASE_post_covid_indicator, p.CORONARYARTERYDISEASE_before_or_day_of_covid_indicator, p.CORONARYARTERYDISEASE_post_covid_indicator, p.DEPRESSION_before_or_day_of_covid_indicator, p.DEPRESSION_post_covid_indicator, p.DIABETESCOMPLICATED_before_or_day_of_covid_indicator, p.DIABETESCOMPLICATED_post_covid_indicator, p.HEARTFAILURE_before_or_day_of_covid_indicator,p.HEARTFAILURE_post_covid_indicator, p.HEMIPLEGIAORPARAPLEGIA_before_or_day_of_covid_indicator, p.HEMIPLEGIAORPARAPLEGIA_post_covid_indicator, p.MYOCARDIALINFARCTION_before_or_day_of_covid_indicator, p.MYOCARDIALINFARCTION_post_covid_indicator, p.PSYCHOSIS_before_or_day_of_covid_indicator, p.PSYCHOSIS_post_covid_indicator,p.SUBSTANCEABUSE_before_or_day_of_covid_indicator, p.SUBSTANCEABUSE_post_covid_indicator, p.number_of_COVID_vaccine_doses_before_or_day_of_covid, p.Long_COVID_clinic_visit_post_covid_indicator
-FROM cohort_sumamry as c
-LEFT JOIN Pts1_cl_summary_hy as p
-ON c.person_id = p.person_id
 
