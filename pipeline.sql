@@ -551,7 +551,7 @@ FROM QC_tokens
 group by event_cid,pcnt,cins
 
 @transform_pandas(
-    Output(rid="ri.vector.main.execute.0e13ba30-64db-4694-afe2-93bd9bcfd54a"),
+    Output(rid="ri.foundry.main.dataset.8ec64ede-04fe-4468-8d66-2e3a5a69634f"),
     LR_demo=Input(rid="ri.foundry.main.dataset.68e4b901-9c3c-4950-b785-531a42288f56"),
     dev_data_rand_split=Input(rid="ri.foundry.main.dataset.f44a39fd-75e1-4937-8061-6ca83c9771a4")
 )
