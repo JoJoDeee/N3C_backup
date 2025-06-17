@@ -551,6 +551,26 @@ FROM QC_tokens
 group by event_cid,pcnt,cins
 
 @transform_pandas(
+    Output(rid="ri.foundry.main.dataset.99f60f1e-5acb-4dd5-a8e7-430824a685df"),
+    QC_tokens=Input(rid="ri.foundry.main.dataset.67819035-45f5-4be0-b10f-64404d88e22d")
+)
+SELECT
+  event_cid,
+  CASE
+    WHEN pcnt < 21 THEN 21
+    ELSE pcnt
+  END AS pcnt,
+  cins,
+  ROW_NUMBER() OVER (
+    ORDER BY
+      CASE WHEN pcnt < 21 THEN 21 ELSE pcnt END DESC,
+      cins DESC,
+      event_cid DESC
+  ) AS token_id
+FROM QC_tokens
+GROUP BY event_cid, pcnt, cins;
+
+@transform_pandas(
     Output(rid="ri.foundry.main.dataset.8ec64ede-04fe-4468-8d66-2e3a5a69634f"),
     LR_demo=Input(rid="ri.foundry.main.dataset.68e4b901-9c3c-4950-b785-531a42288f56"),
     dev_data_rand_split=Input(rid="ri.foundry.main.dataset.f44a39fd-75e1-4937-8061-6ca83c9771a4")
@@ -738,11 +758,4 @@ SELECT
 FROM cohort_sumamryI AS c
 LEFT JOIN Pts1_cl_summary_hy AS p
   ON c.person_id = p.person_id;
-
-@transform_pandas(
-    Output(rid="ri.vector.main.execute.899eec4e-12ed-4c17-bd8f-48b267950c69"),
-    QC_tokens=Input(rid="ri.foundry.main.dataset.67819035-45f5-4be0-b10f-64404d88e22d")
-)
-SELECT *
-FROM QC_tokens
 
