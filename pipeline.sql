@@ -555,10 +555,16 @@ group by event_cid,pcnt,cins
     LR_demo=Input(rid="ri.foundry.main.dataset.68e4b901-9c3c-4950-b785-531a42288f56"),
     dev_data_rand_split=Input(rid="ri.foundry.main.dataset.f44a39fd-75e1-4937-8061-6ca83c9771a4")
 )
-SELECT d.person_id, d.lbl, l.gender_concept_name, l.race_concept_name, l.ethnicity_concept_name
-FROM dev_data_rand_split as d
-LEFT JOIN LR_demo as l
-on d.person_id = l.person_id
+SELECT 
+  d.person_id, 
+  d.lbl, 
+  l.gender_concept_name, 
+  l.race_concept_name, 
+  l.ethnicity_concept_name,
+  2025 - l.yob AS age
+FROM dev_data_rand_split AS d
+LEFT JOIN LR_demo AS l
+  ON d.person_id = l.person_id;
 
 @transform_pandas(
     Output(rid="ri.vector.main.execute.5649f30e-a63d-439b-80d0-3727846059ed"),
