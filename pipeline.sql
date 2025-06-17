@@ -609,8 +609,133 @@ where concept_id = 35207173
 
 @transform_pandas(
     Output(rid="ri.vector.main.execute.4803145a-e140-4fe9-b689-fa693d386134"),
-    cohort_summary_2=Input(rid="ri.foundry.main.dataset.b62dbfc6-912e-4879-853d-3905740821f4")
+    Pts1_cl_summary_hy=Input(rid="ri.foundry.main.dataset.61837675-d14e-4324-886b-6b489789bf96"),
+    cohort_sumamry=Input(rid="ri.foundry.main.dataset.8ec64ede-04fe-4468-8d66-2e3a5a69634f")
 )
-SELECT *
-FROM cohort_summary_2
+SELECT
+  COUNT(*) AS total_patients,
+
+  -- Dementia
+  SUM(
+    CASE
+      WHEN p.DEMENTIA_before_or_day_of_covid_indicator = 1
+        OR p.DEMENTIA_post_covid_indicator = 1
+      THEN 1
+      ELSE 0
+    END
+  ) AS dementia_occurrence,
+
+  -- Cardiomyopathies
+  SUM(
+    CASE
+      WHEN p.CARDIOMYOPATHIES_before_or_day_of_covid_indicator = 1
+        OR p.CARDIOMYOPATHIES_post_covid_indicator = 1
+      THEN 1
+      ELSE 0
+    END
+  ) AS cardiomyopathies_occurrence,
+
+  -- Cerebrovascular disease
+  SUM(
+    CASE
+      WHEN p.CEREBROVASCULARDISEASE_before_or_day_of_covid_indicator = 1
+        OR p.CEREBROVASCULARDISEASE_post_covid_indicator = 1
+      THEN 1
+      ELSE 0
+    END
+  ) AS cerebrovascular_disease_occurrence,
+
+  -- Coronary artery disease
+  SUM(
+    CASE
+      WHEN p.CORONARYARTERYDISEASE_before_or_day_of_covid_indicator = 1
+        OR p.CORONARYARTERYDISEASE_post_covid_indicator = 1
+      THEN 1
+      ELSE 0
+    END
+  ) AS coronary_artery_disease_occurrence,
+
+  -- Depression
+  SUM(
+    CASE
+      WHEN p.DEPRESSION_before_or_day_of_covid_indicator = 1
+        OR p.DEPRESSION_post_covid_indicator = 1
+      THEN 1
+      ELSE 0
+    END
+  ) AS depression_occurrence,
+
+  -- Diabetes with complications
+  SUM(
+    CASE
+      WHEN p.DIABETESCOMPLICATED_before_or_day_of_covid_indicator = 1
+        OR p.DIABETESCOMPLICATED_post_covid_indicator = 1
+      THEN 1
+      ELSE 0
+    END
+  ) AS diabetes_complicated_occurrence,
+
+  -- Heart failure
+  SUM(
+    CASE
+      WHEN p.HEARTFAILURE_before_or_day_of_covid_indicator = 1
+        OR p.HEARTFAILURE_post_covid_indicator = 1
+      THEN 1
+      ELSE 0
+    END
+  ) AS heart_failure_occurrence,
+
+  -- Hemiplegia or paraplegia
+  SUM(
+    CASE
+      WHEN p.HEMIPLEGIAORPARAPLEGIA_before_or_day_of_covid_indicator = 1
+        OR p.HEMIPLEGIAORPARAPLEGIA_post_covid_indicator = 1
+      THEN 1
+      ELSE 0
+    END
+  ) AS hemiplegia_paraplegia_occurrence,
+
+  -- Myocardial infarction
+  SUM(
+    CASE
+      WHEN p.MYOCARDIALINFARCTION_before_or_day_of_covid_indicator = 1
+        OR p.MYOCARDIALINFARCTION_post_covid_indicator = 1
+      THEN 1
+      ELSE 0
+    END
+  ) AS myocardial_infarction_occurrence,
+
+  -- Psychosis
+  SUM(
+    CASE
+      WHEN p.PSYCHOSIS_before_or_day_of_covid_indicator = 1
+        OR p.PSYCHOSIS_post_covid_indicator = 1
+      THEN 1
+      ELSE 0
+    END
+  ) AS psychosis_occurrence,
+
+  -- Substance abuse
+  SUM(
+    CASE
+      WHEN p.SUBSTANCEABUSE_before_or_day_of_covid_indicator = 1
+        OR p.SUBSTANCEABUSE_post_covid_indicator = 1
+      THEN 1
+      ELSE 0
+    END
+  ) AS substance_abuse_occurrence,
+
+  -- Any COVID vaccine (≥1 dose pre-/day-of OR post)
+  SUM(
+    CASE
+      WHEN p.number_of_COVID_vaccine_doses_before_or_day_of_covid > 0
+        OR p.number_of_COVID_vaccine_doses_post_covid > 0
+      THEN 1
+      ELSE 0
+    END
+  ) AS any_covid_vaccine_occurrence
+
+FROM cohort_summary AS c
+LEFT JOIN Pts1_cl_summary_hy AS p
+  ON c.person_id = p.person_id;
 
