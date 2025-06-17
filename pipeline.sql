@@ -557,7 +557,7 @@ group by event_cid,pcnt,cins
 )
 SELECT d.person_id, d.lbl, l.gender_concept_name, l.race_concept_name, l.ethnicity_concept_name
 FROM dev_data_rand_split as d
-lLEFT JOIN LR_demo as l
+LEFT JOIN LR_demo as l
 on person_id
 
 @transform_pandas(
