@@ -759,3 +759,10 @@ FROM cohort_sumamryI AS c
 LEFT JOIN Pts1_cl_summary_hy AS p
   ON c.person_id = p.person_id;
 
+@transform_pandas(
+    Output(rid="ri.vector.main.execute.2f62a869-2cd5-412f-8178-c8e6c0e078cd"),
+    LR_Med=Input(rid="ri.foundry.main.dataset.666d15ca-cbfc-4168-a5c0-99820f854a0b")
+)
+SELECT *
+FROM LR_Med
+
