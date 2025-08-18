@@ -759,11 +759,3 @@ FROM cohort_sumamryI AS c
 LEFT JOIN Pts1_cl_summary_hy AS p
   ON c.person_id = p.person_id;
 
-@transform_pandas(
-    Output(rid="ri.vector.main.execute.4fa0777a-2d6c-4c67-b749-0f89219824f6"),
-    LR_Med=Input(rid="ri.foundry.main.dataset.666d15ca-cbfc-4168-a5c0-99820f854a0b")
-)
-SELECT *
-FROM LR_Med
-where drug_concept_id =='1000599'
-
