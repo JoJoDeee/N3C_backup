@@ -765,4 +765,5 @@ LEFT JOIN Pts1_cl_summary_hy AS p
 )
 SELECT *
 FROM LR_Med
+where drug_concept_id =='1000599'
 
